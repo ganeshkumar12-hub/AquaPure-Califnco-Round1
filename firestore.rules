@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function own(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin';
+    }
+    match /users/{uid} {
+      allow read: if own(uid) || isAdmin();
+      allow create: if own(uid)
+        && request.resource.data.keys().hasOnly(['uid','name','email','phone','role','dealerStatus','company','createdAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string
+        && request.resource.data.phone is string
+        && request.resource.data.company is string
+        && request.resource.data.createdAt == request.time
+        && ((request.resource.data.role == 'Customer' && request.resource.data.dealerStatus == 'not_applicable')
+         || (request.resource.data.role == 'Dealer' && request.resource.data.dealerStatus == 'pending'));
+      allow update: if (own(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','phone','company','fcmToken']) &&
+          request.resource.data.name is string &&
+          request.resource.data.phone is string &&
+          request.resource.data.company is string &&
+          (!('fcmToken' in request.resource.data) || request.resource.data.fcmToken is string))
+        || (isAdmin() && resource.data.role == 'Dealer'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dealerStatus','reviewedAt'])
+          && request.resource.data.dealerStatus in ['approved','rejected','pending']
+          && request.resource.data.reviewedAt == request.time);
+    }
+    match /products/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /orders/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+      // Only the trusted payment/order backend can create or modify orders.
+      allow write: if false;
+    }
+    match /serviceRequests/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['userId','customerName','email','phone','type','address','date','notes','status','createdAt'])
+        && request.resource.data.status == 'Open'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.customerName is string
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.phone is string
+        && request.resource.data.type in ['Installation','Filter replacement','Repair','General maintenance']
+        && request.resource.data.address is string
+        && request.resource.data.date is string
+        && request.resource.data.notes is string;
+      allow update: if isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']) &&
+        request.resource.data.status in ['Open','Scheduled','In progress','Completed','Cancelled'] &&
+        request.resource.data.updatedAt == request.time;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

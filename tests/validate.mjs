@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const root=new URL('../',import.meta.url);
+const read=p=>fs.readFileSync(new URL(p,root),'utf8');
+for(const p of ['admin/package.json','mobile/package.json','automation/package.json','firebase.json','firestore.indexes.json','admin/vercel.json','mobile/eas.json','automation/workflow.json'])JSON.parse(read(p));
+const flow=JSON.parse(read('automation/workflow.json'));
+assert.ok(flow.nodes.some(n=>n.type==='n8n-nodes-base.scheduleTrigger'));
+assert.ok(flow.nodes.some(n=>n.type==='n8n-nodes-base.httpRequest'));
+assert.equal(flow.settings.timezone,'Asia/Kolkata');
+assert.ok(read('firestore.rules').includes('allow write: if false'));
+console.log('Project manifests, workflow and basic rule structure validated.');

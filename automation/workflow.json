@@ -1,0 +1,12 @@
+{
+  "name":"AquaPure • Daily Instagram Product",
+  "nodes":[
+    {"parameters":{"rule":{"interval":[{"field":"cronExpression","expression":"0 9 * * *"}]}},"id":"daily-schedule","name":"Every day • 9 AM IST","type":"n8n-nodes-base.scheduleTrigger","typeVersion":1.2,"position":[0,0]},
+    {"parameters":{},"id":"manual-test","name":"Manual validation","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,180]},
+    {"parameters":{"method":"POST","url":"http://automation:8787/run","sendHeaders":true,"headerParameters":{"parameters":[{"name":"X-Automation-Key","value":"={{ $env.AUTOMATION_KEY }}"}]},"options":{"timeout":300000}},"id":"run-post","name":"Select product → AI caption + image → upload → Instagram","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[290,70]}
+  ],
+  "connections":{"Every day • 9 AM IST":{"main":[[{"node":"Select product → AI caption + image → upload → Instagram","type":"main","index":0}]]},"Manual validation":{"main":[[{"node":"Select product → AI caption + image → upload → Instagram","type":"main","index":0}]]}},
+  "settings":{"executionOrder":"v1","timezone":"Asia/Kolkata","saveExecutionProgress":true,"saveManualExecutions":true},
+  "active":false,
+  "tags":[]
+}

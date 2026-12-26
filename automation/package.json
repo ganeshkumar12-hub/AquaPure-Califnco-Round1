@@ -1,0 +1,1 @@
+{"name":"aquapure-automation","private":true,"type":"module","version":"1.0.0","scripts":{"start":"node server.mjs","run":"node run.mjs"},"dependencies":{"@huggingface/inference":"^4.13.0"}}

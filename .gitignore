@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Private credentials
+firebase-service-account.json
+*service-account*.json
+*.pem
+*.key
+*.jks
+*.keystore
+
+# Deployment and build files
+.vercel/
+.expo/
+dist/
+build/
+coverage/
+
+# Python and AI cache
+.venv/
+venv/
+__pycache__/
+*.pyc
+.cache/
+*.safetensors
+*.ckpt
+automation/data/
+
+# Logs and temporary files
+*.log
+.DS_Store
+Thumbs.db
