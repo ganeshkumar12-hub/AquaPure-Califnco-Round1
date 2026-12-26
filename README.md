@@ -9,6 +9,8 @@ AquaPure is a water purifier e-commerce application developed for the Califnco S
 
 - Admin Dashboard: https://aquapure-admin-nu.vercel.app
 - GitHub: https://github.com/ganeshkumar12-hub/AquaPure-Califnco-Round1
+- Drive Links : 1. https://drive.google.com/file/d/1k1vb_Z0bWgAHmdAdvNQ7dCt8iQ4ES8A4/view?usp=drive_link
+                2. https://drive.google.com/file/d/1fbGloSamf2hn2noyc-64egDgLBb_DLrV/view?usp=drive_link
 
 ## Implemented and Tested Features
 
